@@ -222,6 +222,9 @@ oauth2:
   enabled: true
   issueUri: "https://idp-test.app.infn.it/auth/realms/aai"
   claimsName: "name"
+  # Olog only: trust, at start-up, the certificate the issuer serves. Needed when it comes from a private CA
+  # (save-and-restore does it always). After the certificate is renewed the service must restart.
+  trustIssuer: false
 
 nfsBackups:
     # - name: documents

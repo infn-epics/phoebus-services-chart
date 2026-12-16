@@ -344,6 +344,23 @@ spec:
                 cp $JAVA_HOME/lib/security/cacerts /olog-target/truststore.jks
                 chmod 644 /olog-target/truststore.jks
                 keytool -import -noprompt -alias elasticsearch -file /cert/elasticsearch-ca.crt -keystore /olog-target/truststore.jks -storepass changeit
+                {{- if and .Values.oauth2 .Values.oauth2.enabled .Values.oauth2.trustIssuer }}
+                # An issuer whose certificate comes from a private CA: trust the certificate it serves at start-up.
+                OIDC_URL="{{ .Values.oauth2.issueUri }}"
+                OIDC_HOSTPORT="${OIDC_URL#*://}"
+                OIDC_HOSTPORT="${OIDC_HOSTPORT%%/*}"
+                OIDC_HOST="${OIDC_HOSTPORT%%:*}"
+                case "$OIDC_HOSTPORT" in
+                  *:*) OIDC_PORT="${OIDC_HOSTPORT##*:}" ;;
+                  *) OIDC_PORT=443 ;;
+                esac
+                if echo | timeout 20 openssl s_client -connect "$OIDC_HOST:$OIDC_PORT" -servername "$OIDC_HOST" 2>/dev/null | openssl x509 -outform PEM > /tmp/oidc-cert.pem 2>/dev/null; then
+                  keytool -import -noprompt -alias oidc-issuer -file /tmp/oidc-cert.pem -keystore /olog-target/truststore.jks -storepass changeit
+                  echo "* Trusting the certificate of $OIDC_HOST:$OIDC_PORT"
+                else
+                  echo "* WARNING: no certificate from $OIDC_HOST:$OIDC_PORT, sign-in with a token will fail"
+                fi
+                {{- end }}
                 ES_PASSWORD=$(cat /cert/elasticsearch-es-elastic-user.key)
                 {{- end}}
                 cd /olog-target
