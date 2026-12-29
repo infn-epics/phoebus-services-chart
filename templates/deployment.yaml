@@ -152,6 +152,10 @@ spec:
             {{- end }}
             {{- end }}
             {{- end }}
+            {{- if and (eq .Values.phoebusservice "channelfinder") (not .Values.channelfinder.exampleAccounts) }}
+            - name: CHANNELFINDER_PASSWORD
+              {{- include "phoebus-services-chart.channelfinderPassword" . | nindent 14 }}
+            {{- end }}
             {{- if .Values.env }}
             {{- range $envVar := .Values.env }}
             - name: {{ $envVar.name }}

@@ -29,10 +29,10 @@ Unset, the rendered manifests are unchanged.
 
 Secret format, creation script and rollout: [epik8s-platform docs/git-credentials.md](https://github.com/infn-epics/epik8s-platform/blob/main/docs/git-credentials.md).
 
-## Accounts of Olog and Save & Restore
+## Accounts of Olog, Save & Restore and ChannelFinder
 
-By default both services accept Phoebus's example accounts, whose passwords are public: whoever knows them
-can write in the logbook, change snapshots and restore values to the machine. To close them on a beamline:
+By default these services accept Phoebus's example accounts, whose passwords are public: whoever knows them
+can write in the logbook, change snapshots, restore values to the machine and change or delete channels. To close them on a beamline:
 
 ```yaml
 # olog
@@ -49,10 +49,16 @@ saveandrestore:
   exampleAccounts: false
   accounts:
     admin: {secret: dashboard-saverestore}
+# channelfinder
+channelfinder:
+  exampleAccounts: false          # the service and its feeder take the password from the Secret
+  passwordSecret: {name: channelfinder-feeder}
 ```
 
 `tools/service-accounts.sh` makes the passwords and the Secrets, and fills in the hashes. Save & Restore always
 has its four example accounts; those without a Secret get a random password at every start, unknown to all.
+ChannelFinder keeps only the feeder's account, under its present name (`channelfinder.user`), because that
+account owns the channels; reading stays possible without an account.
 Sign-in with INFN AAI (`oauth2`) is not affected. Before you close them, look for desktop Phoebus settings and
 jobs that still use an example account.
 

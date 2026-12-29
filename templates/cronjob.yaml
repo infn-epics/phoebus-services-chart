@@ -145,11 +145,20 @@ spec:
               - configMapRef:
                   name: {{ .Values.epicsConfiguration.name }}
             {{- end }}
+            {{- if not .Values.channelfinder.exampleAccounts }}
+            env:
+            - name: CHANNELFINDER_PASSWORD
+              {{- include "phoebus-services-chart.channelfinderPassword" . | nindent 14 }}
+            {{- end }}
             args:
             - {{ .Values.channelfinderFeeder.pvlistDir | quote }}
             - "http://{{ include "phoebus-services-chart.fullname" . }}.{{ .Values.beamline }}.svc:8080/ChannelFinder"
             - {{ .Values.channelfinder.user | quote }}
+            {{- if .Values.channelfinder.exampleAccounts }}
             - {{ .Values.channelfinder.password | quote }}
+            {{- else }}
+            - "$(CHANNELFINDER_PASSWORD)"
+            {{- end }}
             {{- if .Values.channelfinderFeeder.noPva }}
             - "--no-pva"
             {{- end }}

@@ -64,6 +64,12 @@ alarmlogger:
 
 channelfinder:
   image: "ghcr.io/infn-epics/channelfinderservice:latest"
+  # Anyone may read. To write, an account is needed: by default the administrator with the publicly known
+  # password of the example configuration, and the user below, whose password is as easy to guess. With false
+  # only `user` can sign in, with the password from the Secret; `password` is not used.
+  exampleAccounts: true
+  passwordSecret: {name: "", key: password}
+  # Account of the feeder. It owns the entries it made and can only change its own: keep the name.
   user: "epics"
   password: "epics"
 
