@@ -570,9 +570,16 @@ data:
 
       ############## Demo Auth ##############
       demo_auth.enabled = true
+      {{- if .Values.channelfinder.exampleAccounts }}
       demo_auth.users = admin,{{ .Values.channelfinder.user | default "epics" }}
       demo_auth.pwds = adminPass,{{ .Values.channelfinder.password | default "epics" }}
       demo_auth.roles = ADMIN,USER
+      {{- else }}
+      # Password from the environment, see channelfinder.passwordSecret
+      demo_auth.users = {{ .Values.channelfinder.user }}
+      demo_auth.pwds = ${CHANNELFINDER_PASSWORD}
+      demo_auth.roles = USER
+      {{- end }}
 
       ############## Group-->Role Mapping ##############
       admin-groups=cf-admins,sys-admins,ADMIN

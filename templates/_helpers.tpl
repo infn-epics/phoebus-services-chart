@@ -57,3 +57,13 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Password of the ChannelFinder account when the example accounts are off, for the service and its feeder
+*/}}
+{{- define "phoebus-services-chart.channelfinderPassword" -}}
+valueFrom:
+  secretKeyRef:
+    name: {{ required "channelfinder.exampleAccounts is false: set channelfinder.passwordSecret.name" .Values.channelfinder.passwordSecret.name }}
+    key: {{ .Values.channelfinder.passwordSecret.key | default "password" }}
+{{- end }}
