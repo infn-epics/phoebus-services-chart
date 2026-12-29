@@ -163,12 +163,16 @@ data:
       # spring.ldap.embedded.validation.enabled=false
 
       ############## Demo credentials ##############
+{{- if .Values.saveandrestore.exampleAccounts }}
       demo.user=epics
       demo.user.password=epics
       demo.admin=admin
       demo.admin.password=admin
       demo.readOnly=control
       demo.readOnly.password=1234
+{{- else }}
+      # No example accounts: see saveandrestore.exampleAccounts in values.yaml
+{{- end }}
 
       ###### Bypass authorization (but not authentication!) #######
       authorization.permitall = true
@@ -384,12 +388,14 @@ data:
       embedded_ldap_ldif=file:///config/olog.ldif
 
       ############## Demo credentials ##############
+{{- if .Values.olog.exampleAccounts }}
       demo.user=epics
       demo.user.password=epics
       demo.admin=admin
       demo.admin.password=admin
       demo.readOnly=control
       demo.readOnly.password=1234
+{{- end }}
   olog.ldif: |
       dn: cn=channelfinder,dc=olog,dc=local
       objectClass: simpleSecurityObject
@@ -406,6 +412,7 @@ data:
       objectClass: organizationalunit
       ou: People
       description: people branch
+{{- if $.Values.olog.exampleAccounts }}
 
       dn: uid=tag,ou=People,dc=olog,dc=local
       uid: tag
@@ -472,6 +479,7 @@ data:
       uidNumber: 23005
       gidNumber: 23005
       homeDirectory: /dev/null
+{{- end }}
 {{- range $i, $u := ($.Values.olog.extraUsers | default list) }}
 
       dn: uid={{ $u.uid }},ou=People,dc=olog,dc=local
@@ -491,8 +499,10 @@ data:
       objectClass: posixGroup
       description: olog-tags group
       gidNumber: 24001
+{{- if $.Values.olog.exampleAccounts }}
       memberUid: tag
       memberUid: epics
+{{- end }}
 {{- range ($.Values.olog.extraUsers | default list) }}{{ if has "olog-tags" (.groups | default list) }}
       memberUid: {{ .uid }}{{ end }}{{ end }}
 
@@ -501,8 +511,10 @@ data:
       objectClass: posixGroup
       description: olog-properties group
       gidNumber: 24002
+{{- if $.Values.olog.exampleAccounts }}
       memberUid: property
       memberUid: epics
+{{- end }}
 {{- range ($.Values.olog.extraUsers | default list) }}{{ if has "olog-properties" (.groups | default list) }}
       memberUid: {{ .uid }}{{ end }}{{ end }}
 
@@ -511,8 +523,10 @@ data:
       objectClass: posixGroup
       description: olog-logbooks group
       gidNumber: 24003
+{{- if $.Values.olog.exampleAccounts }}
       memberUid: logbook
       memberUid: epics
+{{- end }}
 {{- range ($.Values.olog.extraUsers | default list) }}{{ if has "olog-logbooks" (.groups | default list) }}
       memberUid: {{ .uid }}{{ end }}{{ end }}
 
@@ -521,8 +535,10 @@ data:
       objectClass: posixGroup
       description: olog-logs group
       gidNumber: 24004
+{{- if $.Values.olog.exampleAccounts }}
       memberUid: log
       memberUid: epics
+{{- end }}
 {{- range ($.Values.olog.extraUsers | default list) }}{{ if has "olog-logs" (.groups | default list) }}
       memberUid: {{ .uid }}{{ end }}{{ end }}
 
@@ -531,7 +547,9 @@ data:
       objectClass: posixGroup
       description: olog-admins group
       gidNumber: 24005
+{{- if $.Values.olog.exampleAccounts }}
       memberUid: admin
+{{- end }}
 {{- range ($.Values.olog.extraUsers | default list) }}{{ if has "olog-admins" (.groups | default list) }}
       memberUid: {{ .uid }}{{ end }}{{ end }}
   channelfinder.properties: |-

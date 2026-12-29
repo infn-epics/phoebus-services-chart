@@ -29,6 +29,33 @@ Unset, the rendered manifests are unchanged.
 
 Secret format, creation script and rollout: [epik8s-platform docs/git-credentials.md](https://github.com/infn-epics/epik8s-platform/blob/main/docs/git-credentials.md).
 
+## Accounts of Olog and Save & Restore
+
+By default both services accept Phoebus's example accounts, whose passwords are public: whoever knows them
+can write in the logbook, change snapshots and restore values to the machine. To close them on a beamline:
+
+```yaml
+# olog
+olog:
+  exampleAccounts: false
+  extraUsers:
+    - {uid: epik8s-dashboard, passwordHash: "…", description: Dashboard, groups: [olog-logs]}
+    - {uid: logbook-jobs, passwordHash: "…", description: Backup and ARGUS upload, groups: []}
+ologBackup:                       # used by the backup and by argusUpload
+  username: logbook-jobs
+  passwordSecret: {name: olog-jobs}
+# saveandrestore
+saveandrestore:
+  exampleAccounts: false
+  accounts:
+    admin: {secret: dashboard-saverestore}
+```
+
+`tools/service-accounts.sh` makes the passwords and the Secrets, and fills in the hashes. Save & Restore always
+has its four example accounts; those without a Secret get a random password at every start, unknown to all.
+Sign-in with INFN AAI (`oauth2`) is not affected. Before you close them, look for desktop Phoebus settings and
+jobs that still use an example account.
+
 ## Olog → ARGUS Knowledge Hub
 
 With `phoebusservice: olog` and `argusUpload.enabled: true`, the CronJob `<release>-argus-upload` sends

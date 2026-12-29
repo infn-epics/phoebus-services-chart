@@ -140,6 +140,18 @@ spec:
             - name: EPICS_PVA_AUTO_ADDR_LIST
               value: "NO"
             {{- end }}
+            {{- if and (eq .Values.phoebusservice "saveandrestore") (not .Values.saveandrestore.exampleAccounts) }}
+            {{- range $role, $account := .Values.saveandrestore.accounts }}
+            {{- if $account.secret }}
+            - name: DEMO_{{ upper $role }}
+              valueFrom:
+                secretKeyRef: {name: {{ $account.secret }}, key: username, optional: true}
+            - name: DEMO_{{ upper $role }}_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: {{ $account.secret }}, key: password, optional: true}
+            {{- end }}
+            {{- end }}
+            {{- end }}
             {{- if .Values.env }}
             {{- range $envVar := .Values.env }}
             - name: {{ $envVar.name }}
@@ -244,6 +256,15 @@ spec:
               {{- end }}
 
               {{- if eq .Values.phoebusservice "saveandrestore" }}
+                {{- if not .Values.saveandrestore.exampleAccounts }}
+                # The service always has its four example accounts: those not given a password of
+                # their own get one nobody knows.
+                random() { od -An -N24 -tx1 /dev/urandom | tr -d ' \n'; }
+                export DEMO_ADMIN_PASSWORD="${DEMO_ADMIN_PASSWORD:-$(random)}"
+                export DEMO_USER_PASSWORD="${DEMO_USER_PASSWORD:-$(random)}"
+                export DEMO_READONLY_PASSWORD="$(random)"
+                export DEMO_SERVER_RESTORE_PASSWORD="$(random)"
+                {{- end }}
             
                 # elastic={{ .Values.elasticsearch.network.host }}
                 # elastichttpport={{ .Values.elasticsearch.http.port }}

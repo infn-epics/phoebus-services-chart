@@ -23,7 +23,17 @@ spec:
               - configMapRef:
                   name: {{ .Values.epicsConfiguration.name }}
             {{- end }}
-            
+            env:
+              - name: OLOG_BACKUP_PASSWORD
+                {{- if (.Values.ologBackup.passwordSecret).name }}
+                valueFrom:
+                  secretKeyRef:
+                    name: {{ .Values.ologBackup.passwordSecret.name }}
+                    key: {{ .Values.ologBackup.passwordSecret.key | default "password" }}
+                {{- else }}
+                value: {{ .Values.ologBackup.password | quote }}
+                {{- end }}
+
             command:
             - /bin/sh
             - -c
@@ -35,12 +45,12 @@ spec:
               TIMESTAMP=$(date +%Y%m%d_%H%M%S)
 
               # Create backup
-              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password {{ .Values.ologBackup.password | quote }} backup --output /nfs/backups/backup_$TIMESTAMP
+              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password "$OLOG_BACKUP_PASSWORD" backup --output /nfs/backups/backup_$TIMESTAMP
 
               # Generate reports
-              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password {{ .Values.ologBackup.password | quote }} markdown --daybreak --output /nfs/documents/report_$TIMESTAMP.md --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
-              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password {{ .Values.ologBackup.password | quote }} pdf --daybreak --output /nfs/documents/report_$TIMESTAMP.pdf --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
-              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password {{ .Values.ologBackup.password | quote }} html --daybreak --output /nfs/documents/report.html --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
+              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password "$OLOG_BACKUP_PASSWORD" markdown --daybreak --output /nfs/documents/report_$TIMESTAMP.md --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
+              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password "$OLOG_BACKUP_PASSWORD" pdf --daybreak --output /nfs/documents/report_$TIMESTAMP.pdf --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
+              olog-tool --url http://{{ include "phoebus-services-chart.fullname" . }}.{{.Values.beamline}}.svc:8080/Olog --username {{ .Values.ologBackup.username | quote }} --password "$OLOG_BACKUP_PASSWORD" html --daybreak --output /nfs/documents/report.html --title "{{ .Values.ologBackup.title }} $TIMESTAMP"
             volumeMounts:
             {{- range .Values.nfsBackups }}
               - name: {{ .name }}
