@@ -15,6 +15,9 @@ image:
 
 olog:
   image: "ghcr.io/infn-epics/org-phoebus-service-olog:latest"
+  # Phoebus's example accounts (epics, admin, log, tag, ...) with their publicly known passwords.
+  # Set to false once every job has an account of its own (extraUsers, ologBackup.passwordSecret).
+  exampleAccounts: true
   # Extra users of Olog's embedded LDAP, e.g. a robot account for automatic logbook entries:
   #   - uid: argus
   #     passwordHash: "$2b$12$..."   # bcrypt; the password itself goes in a Secret, never in git
@@ -39,6 +42,15 @@ dbwr:
   port: 8080
 
 saveandrestore:
+  # The example accounts built into the service, with publicly known passwords: whoever knows them can
+  # change snapshots and restore values to the machine. With false they get random passwords at every start,
+  # and only the accounts below can sign in with a password (keys `username` and `password` of a Secret).
+  exampleAccounts: true
+  accounts:
+    # Full rights, e.g. the dashboard's backend
+    admin: {secret: ""}
+    # Its own configurations and snapshots only when authorization is on, e.g. an automatic job
+    user: {secret: ""}
   image: "ghcr.io/infn-epics/phoebus/service-save-and-restore:master"
   # true for images built on Spring Boot 4 / Jackson 3 (phoebus infn/2026-10 and later)
   jackson3: false
@@ -244,6 +256,11 @@ ologBackup:
   image: python:3.11-slim
   ologUrl: "http://localhost:8080/Olog"
   username: "epics"
+  # Better: an account of its own (olog.extraUsers), its password in a Secret created by hand.
+  # Used by the ARGUS upload too. When set, `password` is ignored.
+  passwordSecret:
+    name: ""
+    key: password
   password: "epics"
 
 # Daily upload of the Olog entries to ARGUS Knowledge Hub (olog service only).

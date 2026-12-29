@@ -48,7 +48,15 @@ spec:
               {{- with .Values.ologBackup }}
               {{- if .username }}
               - {name: OLOG_USERNAME, value: {{ .username | quote }}}
-              - {name: OLOG_PASSWORD, value: {{ .password | quote }}}
+              - name: OLOG_PASSWORD
+                {{- if (.passwordSecret).name }}
+                valueFrom:
+                  secretKeyRef:
+                    name: {{ .passwordSecret.name }}
+                    key: {{ .passwordSecret.key | default "password" }}
+                {{- else }}
+                value: {{ .password | default "" | quote }}
+                {{- end }}
               {{- end }}
               {{- end }}
               - {name: ARGUS_URL, value: {{ required "argusUpload.url is required" $u.url | quote }}}
